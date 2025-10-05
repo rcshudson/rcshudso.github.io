@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Odyssey: Epic Adventure - Interactive Story Game</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .game-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+        }
+
+        .game-screen {
+            padding: 0 20px;
+            margin: 10px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(30, 41, 59, 0.9));
+            border-radius: 20px;
+            border: 3px solid #d97706;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(217, 119, 6, 0.1), transparent);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .title {
+            font-size: 2.8rem;
+            color: #d97706;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #fbbf24;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-screen {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(30, 41, 59, 0.8));
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid #64748b;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: -1;
+            bottom: 0;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 17px;
+            overflow: hidden;
+        }
+
+        .rain {
+            background: linear-gradient(transparent, rgba(59, 130, 246, 0.3));
+            animation: rain 2s ease-in-out infinite;
+        }
+
+        @keyframes rain {
+            0% { transform: translateY(-100%); opacity: 0 }
+            50% {  opacity: 1; }
+            100% { transform: translateY(0%); opacity: 0 }
+        }
+
+        .hero-journey-tracker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            border: 2px solid #475569;
+        }
+
+        .journey-step {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #475569;
+            border: 3px solid #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .journey-step.completed {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-color: #16a34a;
+            color: white;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+        }
+
+        .journey-step.current {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border-color: #f59e0b;
+            color: white;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(217, 119, 6, 0.7);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .step-tooltip {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+            border: 1px solid #d97706;
+        }
+
+        .journey-step:hover .step-tooltip {
+            opacity: 1;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+        }
+
+        .sticky-info {
+             position: sticky;
+            top: 0;
+            z-index: 10000;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 1), rgba(30, 41, 59, 1));
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #475569;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            border-color: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #d97706;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d97706, #fbbf24);
+            transition: width 0.5s ease;
+            border-radius: 3px;
+        }
+
+        .stat-change {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            background: #22c55e;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.4s ease;
+        }
+
+        .stat-change.negative {
+            background: #ef4444;
+        }
+
+        .stat-change.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-10px) scale(1.1); }
+            60% { transform: translateY(-5px) scale(1.05); }
+        }
+
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #d97706;
+            position: relative;
+        }
+
+        .chapter-title {
+            font-size: 1.8rem;
+            color: #d97706;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .chapter-counter {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
+        }
+
+        .location-banner {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.2), rgba(251, 191, 36, 0.1));
+            border: 2px solid #d97706;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fbbf24;
+            margin-bottom: 5px;
+        }
+
+        .location-description {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            font-style: italic;
+        }
+
+        .story-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #d97706;
+            position: relative;
+        }
+
+        .story-text::before {
+            content: '"';
+            font-size: 4rem;
+            color: rgba(217, 119, 6, 0.3);
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            font-family: serif;
+        }
+
+        .character-encounter {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.2), rgba(251, 191, 36, 0.1));
+            border: 3px solid #d97706;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-encounter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: characterGlow 3s infinite;
+        }
+
+        @keyframes characterGlow {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid #d97706;
+            background: linear-gradient(135deg, #475569, #334155);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 20px rgba(217, 119, 6, 0.5);
+        }
+
+        .character-info {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .character-name {
+            font-weight: bold;
+            color: #fbbf24;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .character-role {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .character-dialogue {
+            font-style: italic;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #d97706;
+            position: relative;
+        }
+
+        .character-dialogue::before {
+            content: '💬';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: #1f2937;
+            border-radius: 50%;
+            padding: 2px;
+        }
+
+        .choices {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.8), rgba(51, 65, 85, 0.9));
+            color: #ffffff;
+            border: 2px solid #64748b;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: left;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: white;
+            border-color: #fbbf24;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-effect {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .educational-note {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1));
+            border: 2px solid #22c55e;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .educational-note-title {
+            font-weight: bold;
+            color: #22c55e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .inventory {
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #475569;
+        }
+
+        .inventory-title {
+            color: #d97706;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .inventory-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .inventory-item {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.3), rgba(251, 191, 36, 0.2));
+            border: 2px solid #d97706;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .inventory-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px;
+            padding-top: 0;
+        }
+
+        .completion-title {
+            font-size: 2.5rem;
+            color: #d97706;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero-result {
+            font-size: 1.4rem;
+            color: #22c55e;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1));
+            border-radius: 15px;
+            border: 3px solid #22c55e;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .final-stat {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #475569;
+            transition: all 0.3s ease;
+        }
+
+        .final-stat:hover {
+            border-color: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .final-stat-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #d97706;
+            margin-bottom: 5px;
+        }
+
+        .final-stat-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-family: inherit;
+            box-shadow: 0 6px 15px rgba(217, 119, 6, 0.4);
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 25px rgba(217, 119, 6, 0.6);
+        }
+
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.5);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+            border: 2px solid #475569;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d97706, #fbbf24, #d97706);
+            height: 100%;
+            transition: width 0.8s ease;
+            position: relative;
+            background-size: 200% 100%;
+            animation: progressShine 2s linear infinite;
+        }
+
+        @keyframes progressShine {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .archetype-badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            border: 1px solid #22c55e;
+            font-weight: bold;
+        }
+
+        .levels {
+            display: flex;
+            flex-direction: row-reverse;
+            align-items: right;
+            gap: 1rem;
+        }
+
+        .danger-level {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid #ef4444;
+            font-weight: bold;
+        }
+
+         .weather-level {
+            background: rgba(199, 248, 250, 0.2);
+            color: #41b2f3;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid #0a57af;
+            font-weight: bold;
+        }
+
+        .time-indicator {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        #GameScreenBlocker.active {
+           background: rgba(0, 0, 0, 0.5);
+           position: absolute;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           z-index: 10;
+        }
+
+        #ShareText {
+            display: none;
+            text-align: center;
+            white-space: pre-wrap;
+            margin: 25px 0;
+            background: linear-gradient(135deg, rgba(66, 217, 6, 0.2), rgba(36, 251, 36, 0.1));
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #078011;
+        }
+
+        #ShareText.active {
+            display: block !important;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .game-screen {
+                padding: 20px;
+            }
+
+            .character-encounter {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-journey-tracker {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .stats-panel {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">⚔️ The Odyssey: Epic Adventure</h1>
+            <p class="subtitle">An Immersive Journey Through Gillian Cross's The Odyssey</p>
+        </div>
+
+         <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 5%"></div>
+        </div>
+
+        <div class="hero-journey-tracker" id="journeyTracker"></div>
+
+        <div id="stickyInfo" class="sticky-info">
+<div class="inventory" id="inventory">
+            <div class="inventory-title">🎒 Your Epic Items & Memories</div>
+            <div class="inventory-items" id="inventoryItems">Continue your Journey...</div>
+        </div>
+        <div class="stats-panel">
+            <div class="stat">
+                <div class="stat-icon">🧠</div>
+                <div class="stat-label">Wisdom</div>
+                <div class="stat-value" id="wisdom">25</div>
+                <div class="stat-bar"><div class="stat-fill" id="wisdom-bar" style="width: 25%"></div></div>
+                <div class="stat-change" id="wisdom-change"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">⚔️</div>
+                <div class="stat-label">Bravery</div>
+                <div class="stat-value" id="bravery">25</div>
+                <div class="stat-bar"><div class="stat-fill" id="bravery-bar" style="width: 25%"></div></div>
+                <div class="stat-change" id="bravery-change"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-label">Cleverness</div>
+                <div class="stat-value" id="cleverness">25</div>
+                <div class="stat-bar"><div class="stat-fill" id="cleverness-bar" style="width: 25%"></div></div>
+                <div class="stat-change" id="cleverness-change"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">✨</div>
+                <div class="stat-label">Hope</div>
+                <div class="stat-value" id="hope">25</div>
+                <div class="stat-bar"><div class="stat-fill" id="hope-bar" style="width: 25%"></div></div>
+                <div class="stat-change" id="hope-change"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">🏛️</div>
+                <div class="stat-label">Honor</div>
+                <div class="stat-value" id="honor">25</div>
+                <div class="stat-bar"><div class="stat-fill" id="honor-bar" style="width: 25%"></div></div>
+                <div class="stat-change" id="honor-change"></div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon">👥</div>
+                <div class="stat-label">Crew</div>
+                <div class="stat-value" id="crew">250 (250)</div>
+                <div class="stat-change" id="crew-change"></div>
+            </div>
+        </div>
+        </div>
+        
+
+        
+
+        <div class="game-screen" id="gameScreen">
+            <!-- Game content will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        class EpicOdysseyAdventure {
+            originalStats = {
+                    wisdom: 25,
+                    bravery: 25,
+                    cleverness: 25,
+                    crew: 250,
+                    hope: 25,
+                    honor: 25,
+                    maxCrew: 250
+                };
+
+            constructor() {
+                this.currentChapter = 0;
+                this.stats = { ...this.originalStats };
+                this.inventory = [];
+                this.archetypesMet = new Set();
+                this.gameScreen = document.getElementById('gameScreen');
+                this.journeySteps = [
+                    "Call", "Mentor", "Departure", "Lotus", "Cyclops", "Winds", "Laestrygonians", 
+                    "Circe", "Underworld", "Sirens", "Scylla", "Cattle", "Calypso", "Phaeacians", 
+                    "Ithaca", "Suitors", "Reunion", "Peace", "Wisdom", "Home"
+                ];
+                this.createStars();
+                this.initializeGame();
+            }
+
+            createStars() {
+                const starsContainer = document.getElementById('stars');
+                for (let i = 0; i < 100; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    starsContainer.appendChild(star);
+                }
+            }
+
+            getWeatherEmoji(weather) {
+                switch (weather) {
+                    case 'Clear':
+                        return "☀️";
+                    case "Cloudy":
+                        return "🌥️";
+                    case "Stormy":
+                    case "Windy":
+                        return "🌧️";
+                    case "Cyclone Warning": 
+                        return "🌀";
+                    case "Severe Thunderstorm Warning":
+                        return "🌩️"
+                    case "Mystical":
+                        return "✨";
+                    case "Otherworldly":
+                        return "⁉️";
+                    default:
+                        return "";
+                }
+            }
+
+            // 20 Immersive Chapters with Rich Storytelling
+            chapters = [
+                {
+                    title: "1. The Call to Adventure",
+                    heroJourneyStage: "Call to Adventure",
+                    location: { name: "Troy", description: "The great walled city lies in ruins after 10 years of war" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "Low",
+                    weather: "Clear",
+                    story: "The golden dawn breaks over the smoking ruins of Troy. You are Odysseus, King of Ithaca, standing among your weary warriors on the blood-soaked plains. The great wooden horse - your brilliant creation - lies empty nearby. After ten long years, the war is finally over. Your men look to you with tired but hopeful eyes. The ships wait at the harbor, loaded with treasure and ready to carry you home to your beloved wife Penelope and your son Telemachus, who was just a baby when you left. But as you gaze across the wine-dark sea toward home, you feel a strange chill in the morning air...",
+                    character: { 
+                        name: "Eurylochus", 
+                        archetype: "Herald", 
+                        emoji: "📯",
+                        dialogue: "My lord Odysseus! The men are eager to depart. We've been away from our families for a decade. The ships are loaded with Trojan gold, and the winds are favorable. Shall we set sail for beloved Ithaca? Some of the men whisper that we should make offerings to the gods first, but others say we've waited long enough. What are your orders, wise king?" 
+                    },
+                    educationalNote: {
+                        title: "🏛️ Historical Context",
+                        content: "The Trojan War was a legendary conflict that lasted 10 years. Odysseus was famous for his intelligence and cunning, especially for creating the Trojan Horse strategy that won the war. In ancient Greek culture, kings were expected to be both brave warriors and wise leaders."
+                    },
+                    choices: [
+                        { 
+                            text: "Set sail immediately - we've earned our homecoming!", 
+                            effect: { hope: 15, crew: 10, bravery: 10, wisdom: -10 },
+                            consequence: "Your men cheer your decision, but you notice dark clouds gathering..."
+                        },
+                        { 
+                            text: "Make proper offerings to the gods before departing.", 
+                            effect: { wisdom: 10, honor: 5 , bravery: -5 },
+                            item: "Divine Blessing",
+                            consequence: "The gods smile upon your respect, but precious time passes..."
+                        },
+                        {
+                            text: "Hold a celebration for the crew.",
+                            effect: { hope: 20, crew: 20, cleverness: -10, wisdom: -10 },
+                            consequence: "The crew enjoys their fill of spoils, but this means less supplies for the journey..."
+                        },
+                        { 
+                            text: "Raid one more coastal city for additional treasure!", 
+                            effect: { bravery: 15, crew: -1000, honor: -30 },
+                            item: "Stolen Gold",
+                            consequence: "Your greed angers the gods! Poseidon sends a terrible storm that destroys your entire fleet. Your journey ends before it truly begins.",
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "2. The Supernatural Mentor",
+                    heroJourneyStage: "Supernatural Aid",
+                    location: { name: "The Aegean Sea", description: "Endless blue waters stretch toward the horizon" },
+                    timeOfDay: "Night",
+                    dangerLevel: "Low",
+                    weather: "Clear",
+                    story: "As your black ships cut through the moonlit waves, you fall into an exhausted sleep. In your dreams, a figure of divine beauty appears - Athena, goddess of wisdom and warfare, her grey eyes gleaming like stars. Her sacred owl perches on her shoulder, and she wears armor that shimmers like moonlight on water. She has been your patron throughout the war, guiding your strategies and protecting you in battle. But now her expression is troubled, and her voice carries a warning that chills your soul.",
+                    character: { 
+                        name: "Athena", 
+                        archetype: "Mentor", 
+                        emoji: "🦉",
+                        dialogue: "Brave Odysseus, my favored hero, your trials are far from over. My uncle Poseidon, lord of the seas, harbors great anger against you for what you will do to his son. The path home will test every aspect of your character - your wisdom, your courage, and your loyalty to your men. I cannot always intervene directly, for even gods must respect each other's domains. But remember: your greatest weapon is not your sword, but your mind. Trust in your cleverness, and never let pride cloud your judgment." 
+                    },
+                    educationalNote: {
+                        title: "🏛️ Greek Mythology",
+                        content: "Athena was the goddess of wisdom, warfare, and crafts. She was born from Zeus's head fully grown and armored. Poseidon was god of the sea, earthquakes, and horses. The Greeks believed gods could help or hinder mortals based on their actions and respect shown to them."
+                    },
+                    choices: [
+                        { 
+                            text: "Ask Athena to teach you greater wisdom for the journey.", 
+                            effect: { wisdom: 15, hope: -5 },
+                            item: "Athena's Wisdom",
+                            consequence: "Knowledge is power, but some truths are heavy burdens..."
+                        },
+                        { 
+                            text: "Request her protection for your loyal crew.", 
+                            effect: { crew: 10, hope: 20, honor: 12 },
+                            preview: "Crew +4, Hope +20, Honor +12",
+                            item: "Divine Protection",
+                            consequence: "Your selflessness impresses the goddess..."
+                        },
+                        { 
+                            text: "Inquire about Poseidon's anger and how to appease him.", 
+                            effect: { wisdom: 18, cleverness: 5, hope: -10 },
+                            item: "Dangerous Knowledge",
+                            consequence: "Some knowledge comes with a terrible price..."
+                        },
+                        {
+                            text: "Inquire about riches to be found along your journey.",
+                            effect: { bravery: 15, wisdom: -15, hope: 10, honor: -10 },
+                            item: "Treasure Map",
+                            consequence: "Athena is less than impressed with your material obsessions, yet you feel optimistic about your prospects..."
+                        }
+                    ]
+                },
+                {
+                    title: "3. Crossing the First Threshold",
+                    heroJourneyStage: "Crossing the Threshold",
+                    location: { name: "Island of the Lotus Eaters", description: "A paradise that hides a terrible trap" },
+                    timeOfDay: "Afternoon",
+                    dangerLevel: "Medium",
+                    weather: "Clear",
+                    story: "A violent storm, sent by angry Poseidon, drives your ships far off course to a mysterious island shrouded in sweet-smelling mist. The shore is lined with beautiful flowers and fruit trees, and gentle people with dreamy smiles approach your ships. They offer your hungry, storm-battered men a feast of lotus flowers - beautiful blooms that smell like honey and taste like the sweetest wine. But as your men eat, their eyes grow distant and glazed. They begin to forget their homes, their families, even their own names. Some start to wander toward the lotus groves, speaking of staying forever in this peaceful place where there is no pain, no struggle, no memory of war or loss.",
+                    character: { 
+                        name: "Lotus Eater Chief", 
+                        archetype: "Shapeshifter", 
+                        emoji: "🌺",
+                        dialogue: "Welcome, weary travelers! Why do you look so troubled? Here in our blessed land, there is no sorrow, no longing, no painful memories. Eat of our sacred lotus and forget your troubles forever. What need have you of that distant island you call home? Here you can live in eternal peace, free from the burdens of memory and desire. Your men have already tasted paradise - why not join them?" 
+                    },
+                    educationalNote: {
+                        title: "📚 Literary Symbolism",
+                        content: "The lotus eaters represent the temptation to escape from life's difficulties through forgetfulness or addiction. Odysseus must choose between easy pleasure and the harder path of responsibility to his family and kingdom."
+                    },
+                    choices: [
+                        {
+                            text: "Leave them to their fate.",
+                            effect: { crew: -30, bravery: -5, cleverness: 10 },
+                            consequence: "Your crew becomes lost in the Lotus flowers, forcing you to move on without them..."
+                        },
+                        { 
+                            text: "Forcibly drag your men back to the ships.", 
+                            effect: { bravery: 10, crew: -5, honor: 10 },
+                            preview: "Wisdom +22, Bravery +18, Crew -3, Honor +8",
+                            consequence: "Sometimes a leader must be cruel to be kind..."
+                        },
+                        { 
+                            text: "Try to reason with them about duty and family.", 
+                            effect: { crew: 5, cleverness: 10, hope: 10 },
+                            preview: "Wisdom +18, Crew +3, Cleverness +12, Hope +10",
+                            item: "Bonds of Memory",
+                            consequence: "Your words awaken something deep in their hearts..."
+                        },
+                        { 
+                            text: "Eat the lotus yourself to understand its power.", 
+                            effect: { hope: 100, wisdom: -100 },
+                            item: "Burned Paradise",
+                            consequence: "You lose yourself in blissful forgetfulness. Your men must drag you back to the ships, but precious time is lost and your crew loses faith in your leadership.",
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "4. The Guardian's Challenge",
+                    heroJourneyStage: "Tests and Trials",
+                    location: { name: "Island of the Cyclopes", description: "A wild land of one-eyed giants and untamed nature" },
+                    timeOfDay: "Evening",
+                    dangerLevel: "High",
+                    weather: "Cloudy",
+                    story: "Your ships reach a mysterious island where smoke rises from caves high in the cliffs. Against the advice of your more cautious men, you decide to explore with a small group, taking a skin of the strongest wine as a gift. You discover a massive cave filled with enormous wheels of cheese, pens of giant sheep, and tools fit for a titan. The cave belongs to Polyphemus, a Cyclops - a giant with one enormous eye in the center of his forehead. When he returns with his flock, he seals the cave entrance with a boulder no mortal man could move. His single eye fixes on you with hunger and rage.",
+                    character: { 
+                        name: "Polyphemus", 
+                        archetype: "Guardian", 
+                        emoji: "👁️",
+                        dialogue: "What tiny creatures dare to enter the cave of Polyphemus, son of mighty Poseidon? You steal my cheese and wine like common thieves! I care nothing for the laws of hospitality that bind lesser beings. You will make fine meals for me - I shall eat two of you each day until you are all gone. Which of you shall I devour first? The old one looks tender, but the young one might have more meat on his bones..." 
+                    },
+                    educationalNote: {
+                        title: "🏛️ Greek Values",
+                        content: "The ancient Greeks valued 'xenia' - hospitality to strangers. Polyphemus violates this sacred law. Cyclopes were children of Gaia (Earth) and represented the wild, uncivilized forces of nature that heroes must overcome."
+                    },
+                    choices: [
+                        { 
+                            text: "Appeal to the laws of hospitality and offer gifts.", 
+                            effect: { honor: 10, crew: -1 },
+                            consequence: "Honor means nothing to this savage beast..."
+                        },
+                        { 
+                            text: "Challenge the Cyclops to single combat!", 
+                            effect: { bravery: 20, crew: -15, hope: -15, honor: 10 },
+                            preview: "Bravery +20, Crew -4, Hope -15, Honor +10",
+                            consequence: "Your courage is admirable, but the Cyclops crushes you like an insect. Your men watch in horror as their king dies a hero's death, but a foolish one.",
+                            restart: true
+                        },
+                        { 
+                            text: "Devise a clever stratagem using wine and cunning.", 
+                            effect: { cleverness: 15, wisdom: 5, bravery: 15 },
+                            preview: "Cleverness +30, Wisdom +20, Bravery +15",
+                            item: "Master Plan",
+                            consequence: "Your mind is your sharpest weapon..."
+                        },
+                        {
+                            text: "Offer yourself in place of your crew.",
+                            consequence: "While understandably noble, your journey ends with a single bite. Your crew move on without you to their doom.",
+                            effect: { bravery: 100, honor: 100, wisdom: -100 },
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "5. The Ordeal Begins",
+                    heroJourneyStage: "Approach to the Inmost Cave",
+                    location: { name: "Polyphemus's Cave", description: "A prison of stone with death lurking in the shadows" },
+                    timeOfDay: "Night",
+                    dangerLevel: "Extreme",
+                    weather: "Cloudy",
+                    story: "Your plan unfolds like a deadly dance. You tell the Cyclops your name is 'Nobody' and offer him the potent wine you brought from Troy. The giant drinks greedily, unused to such strong spirits, and soon his massive form crashes to the cave floor in drunken sleep. Working silently with your men, you sharpen a massive olive wood stake in the fire until it glows red-hot. The moment of truth arrives - you must blind the monster while he sleeps, knowing that if you fail, you and all your men will die horribly. Your hands shake as you lift the burning stake, the fate of your crew resting on your courage and precision.",
+                    character: { 
+                        name: "Perimedes", 
+                        archetype: "Ally", 
+                        emoji: "⚓",
+                        dialogue: "Captain, my hands tremble like leaves in a storm. That eye is as large as a shield, and if we miss our mark... But I trust in your wisdom, lord Odysseus. You've led us through ten years of war and brought us this far. If this is how we die, at least we die as free men, not as some monster's cattle. Give the word, and we'll follow you into Hades itself." 
+                    },
+                    educationalNote: {
+                        title: "📚 The Hero's Courage",
+                        content: "This scene shows that true heroism isn't the absence of fear, but acting bravely despite fear. Odysseus must overcome his terror to save his men, demonstrating the burden of leadership."
+                    },
+                    choices: [
+                        { 
+                            text: "Strike true and blind the Cyclops with the burning stake!", 
+                            effect: {  bravery: 20, crew: 5, honor: 15 },
+                            preview: "Cleverness +25, Bravery +20, Crew +2, Honor +15",
+                            item: "Cyclops' Eye",
+                            consequence: "Your aim is true, but the real test is yet to come..."
+                        },
+                        { 
+                            text: "Try to sneak past the sleeping giant without violence.", 
+                            effect: { wisdom: 10, hope: 10, crew: -10, cleverness: -10 },
+                            preview: "Wisdom +12, Hope +8, Crew -2, Cleverness +5",
+                            consequence: "The Cyclops awakens as you try to move the boulder. Your mercy becomes your doom as he crushes half your men before you can escape.",
+                            restart: true
+                        },
+                        {
+                            text: "Send your crew to ambush the Cyclops!",
+                            effect: { bravery: -20, crew: -15, cleverness: 20, hope: -10, wisdom: 5 },
+                            consequence: "Your top officers manage to blind the Cyclops long enough to espace, but at great cost..."
+                        },
+                        { 
+                            text: "Wake the Cyclops and challenge him to fair combat!", 
+                            effect: { honor: 20, bravery: 15, crew: -1000, hope: -100 },
+                            preview: "Honor +20, Bravery +15, Crew -6, Hope -20",
+                            consequence: "Your sense of honor leads to disaster. The awakened Cyclops slaughters your men while you watch helplessly.",
+                            restart: true
+                        },
+                    ]
+                },
+                {
+                    title: "6. The Escape and Fatal Pride",
+                    heroJourneyStage: "The Ordeal",
+                    location: { name: "The Cyclops's Cave", description: "Escape lies just beyond the monster's reach" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "Extreme",
+                    weather: "Cloudy",
+                    story: "Your plan succeeds brilliantly! The red-hot stake sears through the Cyclops's eye with a hiss like a blacksmith's iron in water. Polyphemus's screams of agony echo through the cave as he claws at his ruined eye. When other Cyclopes come to investigate, they ask who is hurting him. 'Nobody! Nobody is killing me!' he cries, and they leave, thinking he's merely ill. You and your men escape by clinging to the bellies of his giant sheep as they leave for pasture. But as your ship pulls away from shore, pride swells in your chest. You cannot resist revealing your true identity to show the world your cleverness.",
+                    character: { 
+                        name: "Polyphemus", 
+                        archetype: "Shadow", 
+                        emoji: "👁️",
+                        dialogue: "ODYSSEUS! Son of Laertes! King of Ithaca! Now I know your true name, you cursed trickster! You have blinded me, but I am son of Poseidon, Earth-Shaker, Lord of the Seas! Father! Hear my prayer! Let this Odysseus never reach his home, or if the fates decree he must, let him arrive alone, after losing all his companions, in a stranger's ship, to find trouble waiting in his halls!" 
+                    },
+                    educationalNote: {
+                        title: "📚 The Tragic Flaw",
+                        content: "This moment shows Odysseus's greatest weakness - his pride (hubris in Greek). His need for glory and recognition turns a perfect escape into a curse that will haunt him for years. It's a classic example of how pride comes before a fall."
+                    },
+                    choices: [
+                        { 
+                            text: "Sail away in silence, keeping your identity secret.", 
+                            effect: { wisdom: 15, hope: 5, honor: -10 },
+                            preview: "Wisdom +30, Cleverness +20, Hope +15, Honor -5",
+                            consequence: "Wisdom triumphs over pride, but glory is lost..."
+                        },
+                        { 
+                            text: "Proudly reveal your name and boast of your victory.", 
+                            effect: { honor: 15, bravery: 10, hope: 5, wisdom: -10 },
+                            preview: "Honor +15, Bravery +18, Hope -20, Crew +3",
+                            item: "Curse of Poseidon",
+                            consequence: "Your pride will cost you dearly in the days to come..."
+                        },
+                        { 
+                            text: "Taunt the Cyclops, but do not admit to your identity.", 
+                            effect: { bravery: 10, honor: 5, hope: -5 },
+                            preview: "Bravery +12, Cleverness +8, Hope -8",
+                            consequence: "A compromise that satisfies no one..."
+                        },
+                        {
+                            text: "Take offense to the Son of Posiedon's words, and spit in the ocean to prove your righteous victory!",
+                            effect: { crew: -1000, wisdom: -100, cleverness: 100 },
+                            consequence: "Polyphemus may be blind, but Posiedon has eyes everywhere. Your ship is cast aside like a fly. Was it worth it to anger the gods?",
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "7. The Gift of Winds",
+                    heroJourneyStage: "Reward",
+                    location: { name: "Aeolia, Floating Island of Winds", description: "A magical island that drifts on the clouds" },
+                    timeOfDay: "Midday",
+                    dangerLevel: "Low",
+                    weather: "Windy",
+                    story: "After days of sailing, you reach the incredible floating island of Aeolus, Keeper of the Winds. The island hovers above the sea, surrounded by walls of bronze that gleam in the sunlight. King Aeolus, who controls all the winds of the world, welcomes you with great hospitality. For a full month, you feast in his halls and tell tales of the Trojan War. Moved by your story and eager to help you reach home, he presents you with an extraordinary gift - a leather bag sewn from the hide of a nine-year-old ox, containing all the storm winds that could blow you off course. Only the gentle west wind remains free to carry you home to Ithaca.",
+                    character: { 
+                        name: "Aeolus", 
+                        archetype: "Mentor", 
+                        emoji: "💨",
+                        dialogue: "Noble Odysseus, your tale of woe has moved my heart. The gods have been cruel to you, but I can offer some aid. In this bag are imprisoned all the winds that would drive you from your course - the fierce north wind, the wild east wind, and the treacherous south wind. Guard it well and let no one open it until you see the smoke rising from the hearths of Ithaca. The gentle west wind will carry you home in just nine days. But beware - if the bag is opened too soon, disaster will follow." 
+                    },
+                    educationalNote: {
+                        title: "🌪️ Ancient Weather Magic",
+                        content: "In Greek mythology, Aeolus was given control over the winds by Zeus. The Greeks believed that weather was controlled by the gods and that proper respect could earn their favor. This gift represents divine assistance in the hero's journey."
+                    },
+                    choices: [
+                        { 
+                            text: "Tell your crew about the bag and its importance.", 
+                            effect: { crew: 15, hope: 10, honor: 10 },
+                            preview: "Crew +5, Wisdom +15, Hope +20, Honor +12",
+                            item: "Trust of Crew",
+                            consequence: "Honesty builds trust, but also temptation..."
+                        },
+                        { 
+                            text: "Keep the bag's contents secret to avoid temptation.", 
+                            effect: { cleverness: 15, hope: -10, wisdom: 5 },
+                            preview: "Cleverness +18, Crew -4, Hope -10, Wisdom +8",
+                            item: "Bag of Winds",
+                            consequence: "Secrets can protect, but they can also destroy..."
+                        },
+                        { 
+                            text: "Share the secret only with your most trusted officers.", 
+                            effect: { crew: 5, cleverness: 5, honor: 5 },
+                            preview: "Wisdom +20, Crew +2, Cleverness +12, Honor +8",
+                            item: "Partial Trust",
+                            consequence: "A middle path that may satisfy all..."
+                        }
+                    ]
+                },
+                {
+                    title: "8. The Winds of Disaster",
+                    heroJourneyStage: "The Road Back",
+                    location: { name: "Within Sight of Ithaca", description: "Home is so close you can see the cooking fires" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "High",
+                    weather: "Stormy",
+                    story: "For nine days and nights, you sail steadily westward, never sleeping, personally steering the ship while clutching the precious bag. On the tenth day, the beloved shores of Ithaca appear on the horizon - you can actually see the smoke rising from the cooking fires of your palace! Exhausted beyond endurance, you finally allow yourself to sleep, trusting your men to maintain course for just a few more hours. But your crew, consumed by curiosity and greed, whispers among themselves. They believe the bag contains gold and silver - treasure that you're keeping from them. As you sleep the sleep of the utterly exhausted, they creep forward and untie the bag...",
+                    character: { 
+                        name: "Elpenor", 
+                        archetype: "Shapeshifter", 
+                        emoji: "💰",
+                        dialogue: "Look how our captain guards that bag! For nine days he hasn't let it out of his sight. It must contain the greatest treasures of Troy - gold and jewels beyond counting! Why should he keep it all for himself when we've shared every danger? We've earned our share of the spoils. Just a quick look to see what's inside... What harm could it do? We're almost home anyway..." 
+                    },
+                    educationalNote: {
+                        title: "📚 Trust and Leadership",
+                        content: "This episode explores the breakdown of trust between leaders and followers. The crew's suspicion and Odysseus's secrecy create a perfect storm of disaster, showing how lack of communication can destroy even the best plans."
+                    },
+                    choices: [
+                        { 
+                            text: "Wake up, but not in time to stop them!", 
+                            effect: { wisdom: 20, hope: -10 },
+                            preview: "Wisdom +25, Crew +1, Cleverness +15, Hope +10",
+                            consequence: "Quick thinking might have saved the day, but trust is damaged..."
+                        },
+                        { 
+                            text: "Sleep through their betrayal - disaster strikes!", 
+                            effect: { crew: -25, honor: 10 },
+                            preview: "Hope -25, Crew -3, Wisdom +20, Honor -8",
+                            item: "Bitter Lesson",
+                            consequence: "Sometimes the greatest lessons come from the greatest failures..."
+                        },
+                        {
+                            text: "Accuse your crew of mutiny!",
+                            effect: { bravery: 30, wisdom: -15, honor: 10 },
+                            consequence: "A direct accusation forces a struggle, in which you are overpowered and relieved of duty. Your crew throws you overboard, then opens the Bag of Winds which throws your vessel across the sea. You slowly succumb to the sea, drifting alone and helpless.",
+                            restart: true
+                        },
+                        { 
+                            text: "Trick your crew with a fake bag.", 
+                            effect: { wisdom: 15, crew: -10, hope: -5, cleverness: 10 },
+                            preview: "Wisdom +18, Hope -15, Cleverness +12",
+                            item: "Prophetic Dream",
+                            consequence: "Your crew finds the real bag anyways. Knowledge of disaster doesn't always prevent it..."
+                        }
+                    ]
+                },
+                {
+                    title: "9. The Land of Giants",
+                    heroJourneyStage: "New Trials",
+                    location: { name: "Laestrygonia", description: "A harbor surrounded by towering cliffs" },
+                    timeOfDay: "Noon",
+                    dangerLevel: "Extreme",
+                    weather: "Clear",
+                    story: "The released winds drive your fleet far from Ithaca to the land of the Laestrygonians, a race of giant cannibals. Their harbor seems safe, surrounded by high cliffs, but it's actually a trap. As your ships enter the narrow harbor, massive boulders begin raining down from the cliffs above. The giants, tall as trees and strong as titans, hurl stones the size of houses at your vessels. Ships splinter like kindling, and your screaming men are plucked from the water like fish. Only your own ship escapes because you wisely anchored outside the harbor. You watch in horror as eleven of your twelve ships are destroyed, and hundreds of your loyal companions perish.",
+                    character: { 
+                        name: "Laestrygonian King", 
+                        archetype: "Shadow", 
+                        emoji: "🗿",
+                        dialogue: "Fresh meat sails into our harbor! My people, bring your stones and spears! These little men will make fine meals for our children. See how they scurry about their tiny boats like ants! Crush their ships! Let none escape to tell tales of the mighty Laestrygonians! Tonight we feast on foreign flesh!" 
+                    },
+                    educationalNote: {
+                        title: "⚔️ The Cost of Leadership",
+                        content: "This devastating loss shows the terrible burden of leadership. Odysseus must live with the knowledge that his decisions - and his crew's lack of trust - led to the death of hundreds of loyal men. It's one of the darkest moments in the epic."
+                    },
+                    choices: [
+                        { 
+                            text: "Try desperately to save the other ships.", 
+                            effect: { honor: 20, bravery: 20, crew: -15, hope: -10 },
+                            preview: "Honor +25, Bravery +20, Crew -2, Hope -10",
+                            consequence: "Heroism sometimes means sharing in disaster..."
+                        },
+                        { 
+                            text: "Escape immediately to save your remaining crew.", 
+                            effect: { wisdom: 15, crew: 15, hope: -5, honor: -10, bravery: -5 },
+                            preview: "Wisdom +20, Crew +3, Hope -20, Honor -15",
+                            consequence: "Survival requires terrible choices..."
+                        },
+                        { 
+                            text: "Fight back against the giants with arrows!", 
+                            effect: { bravery: 10, crew: -30 },
+                            preview: "Bravery +18, Crew -1, Hope -8, Honor +12",
+                            consequence: "Defiance in the face of overwhelming odds..."
+                        }
+                    ]
+                },
+                {
+                    title: "10. The Witch's Island",
+                    heroJourneyStage: "Supernatural Aid",
+                    location: { name: "Aeaea, Island of Circe", description: "A mystical island where magic rules over nature" },
+                    timeOfDay: "Afternoon",
+                    dangerLevel: "High",
+                    weather: "Mystical",
+                    story: "Your single remaining ship reaches the mysterious island of Aeaea, home to the enchantress Circe. Smoke rises from a palace in the island's heart, and when you send scouts to investigate, they find a beautiful goddess weaving at her loom and singing in a voice like honey. She welcomes them with a feast, but the food is drugged with powerful magic. One by one, your men transform into swine, keeping their human minds but trapped in pig bodies. Only Eurylochus escapes to bring you the terrible news. As you prepare to face the witch, the god Hermes appears and offers you a magical herb called moly that will protect you from her spells.",
+                    character: { 
+                        name: "Circe", 
+                        archetype: "Shapeshifter", 
+                        emoji: "🔮",
+                        dialogue: "So, the famous Odysseus comes to my halls! I have heard tales of your cleverness, son of Laertes. Your men squealed so prettily when I transformed them - they make much better pigs than they did men. But you... you interest me. That herb you carry protects you from my magic. Perhaps we can make a bargain, clever king. I can be a powerful ally... or a terrible enemy. What do you choose?" 
+                    },
+                    educationalNote: {
+                        title: "🔮 Magic and Transformation",
+                        content: "Circe represents the power of transformation and temptation. In Greek mythology, she was a minor goddess who could transform men into animals, representing how people can lose their humanity to base desires and pleasures."
+                    },
+                    choices: [
+                        { 
+                            text: "Threaten Circe with your sword to free your men!", 
+                            effect: { bravery: 15, honor: 10, wisdom: -5 },
+                            preview: "Bravery +22, Crew +4, Honor +15, Cleverness +8",
+                            consequence: "Sometimes force is the only language power understands..."
+                        },
+                        { 
+                            text: "Negotiate with Circe as an equal.", 
+                            effect: { wisdom: 5, cleverness: 15, honor: 10 },
+                            preview: "Wisdom +25, Cleverness +20, Crew +3, Honor +10",
+                            item: "Circe's Alliance",
+                            consequence: "Diplomacy can turn enemies into allies..."
+                        },
+                        { 
+                            text: "Accept her hospitality but remain wary, escaping when you can.", 
+                            effect: { cleverness: 15, wisdom: 10, hope: 5, crew: -20 },
+                            preview: "Cleverness +15, Wisdom +12, Hope +8",
+                            item: "Cautious Trust",
+                            consequence: "Caution is wise when dealing with the divine..."
+                        },
+                        {
+                            text: "Surrender spoils of war for your crew's release.",
+                            effect: { hope: -20, cleverness: -5, honor: 20 },
+                            consequence: "Though your crew remains alive, their prospects look bleak..."
+                        }
+                    ]
+                },
+                {
+                    title: "11. Journey to the Underworld",
+                    heroJourneyStage: "Death and Rebirth",
+                    location: { name: "The Gates of Hades", description: "Where the living world meets the realm of the dead" },
+                    timeOfDay: "Midnight",
+                    dangerLevel: "???",
+                    weather: "Otherworldly",
+                    story: "Following Circe's instructions, you sail to the edge of the world where the river Acheron flows into the underworld. Here, you must perform a terrifying ritual - digging a pit and filling it with the blood of sacrificed sheep to summon the spirits of the dead. The ghosts come in endless waves: warriors from Troy, your own mother Anticlea (whose death you learn of with crushing grief), and finally the blind prophet Tiresias. He reveals your fate: you will reach home, but only after losing all your companions. He warns you about the Cattle of the Sun and gives you crucial advice about the suitors who are destroying your kingdom.",
+                    character: { 
+                        name: "Tiresias", 
+                        archetype: "Oracle", 
+                        emoji: "👻",
+                        dialogue: "Odysseus, son of sorrow, why do you seek the cheerless realm of the dead? I see your fate written in the stars. You will reach Ithaca, but the path is dark with peril. When you come to the island where the Sun God's cattle graze, do not harm them, no matter how hungry your men become. If you do, your ship will be destroyed and your men will perish. You alone will survive, reaching home on a stranger's vessel to find your house full of arrogant suitors. But even then, your trials will not end..." 
+                    },
+                    educationalNote: {
+                        title: "💀 The Hero's Dark Night",
+                        content: "The journey to the underworld represents the hero's confrontation with death and the deepest truths about life. In many hero stories, the protagonist must 'die' symbolically to be reborn as a wiser, stronger person."
+                    },
+                    choices: [
+                        { 
+                            text: "Ask Tiresias how to avoid this terrible fate.", 
+                            effect: { wisdom: 10 },
+                            preview: "Wisdom +30, Hope -15, Cleverness +20",
+                            item: "Prophecy of Doom",
+                            consequence: "Knowledge of the future is both gift and curse..."
+                        },
+                        {
+                            text: "Tell Tiresias you stand ready to face your trials.",
+                            effect: { bravery: 10 },
+                            item: "Steadfast Resolve",
+                            consequence: "You can't change the feature, but you can prepare..."
+                        },
+                        {
+                            text: "Inquite further about the Sun God's Cattle.",
+                            effect: { cleverness: 10 },
+                            item: "Bovine Intuition",
+                            consequence: "Tiresias explains your crew will be tempted, and they will perish no matter what you do..."
+                        },
+                        {
+                            text: "Speak with your mother's spirit about home.", 
+                            effect: { hope: 10 },
+                            preview: "Hope +20, Wisdom +15, Honor +18",
+                            item: "Mother's Love",
+                            consequence: "Love transcends even death itself..."
+                        },
+                        { 
+                            text: "Question the spirits of your fallen comrades.", 
+                            effect: { honor: 10 },
+                            preview: "Honor +25, Wisdom +18, Hope -8",
+                            item: "Warrior's Guilt",
+                            consequence: "The dead have much to teach the living..."
+                        }
+                    ]
+                },
+                {
+                    title: "12. The Sirens' Deadly Song",
+                    heroJourneyStage: "Temptation",
+                    location: { name: "The Sirens' Island", description: "Rocky shores littered with the bones of sailors" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "High",
+                    weather: "Clear",
+                    story: "Following Circe's warnings, you approach the island of the Sirens - creatures with the bodies of birds and the faces of beautiful women whose song drives men mad with desire to hear more. The sea around their island is littered with the bones of sailors who crashed their ships on the rocks, unable to resist the deadly melody. You order your men to plug their ears with soft beeswax, but you cannot resist the temptation to hear the song yourself. You have them tie you tightly to the mast with strict orders not to release you no matter how you beg. As the haunting melody begins, promising knowledge of all things past and future, you struggle against your bonds with superhuman strength.",
+                    character: { 
+                        name: "The Sirens", 
+                        archetype: "Temptress", 
+                        emoji: "🎵",
+                        dialogue: "Come here, renowned Odysseus, great glory of the Greeks! Stop your ship and listen to our song. No man has ever sailed past our island without hearing our honey-sweet voices. We know all that happened at Troy, and all that will happen on the earth. We will tell you secrets that no mortal has ever learned. Come closer, wise king, and let our music fill your soul with divine knowledge..." 
+                    },
+                    educationalNote: {
+                        title: "🎵 The Power of Temptation",
+                        content: "The Sirens represent the temptation of forbidden knowledge and pleasure that can destroy us. Odysseus's solution - experiencing the temptation while being physically prevented from giving in - shows wisdom in understanding his own weaknesses."
+                    },
+                    choices: [
+                        { 
+                            text: "Listen to the song while bound to the mast.", 
+                            effect: { wisdom: 15 },
+                            preview: "Wisdom +25, Cleverness +20, Hope -10, Crew +2",
+                            item: "Memory of the Sirens",
+                            consequence: "The song is sweet, but the memory is bitter..."
+                        },
+                        { 
+                            text: "Plug your own ears and sail past safely.", 
+                            effect: { crew: 10, hope: 10, cleverness: 10 },
+                            preview: "Wisdom +15, Crew +3, Hope +12, Cleverness +8",
+                            consequence: "Sometimes wisdom means avoiding temptation entirely..."
+                        },
+                        { 
+                            text: "Try to capture one of the Sirens!", 
+                            effect: { bravery: 15, crew: -1000, hope: -100 },
+                            preview: "Bravery +18, Cleverness +12, Crew -2, Hope -15",
+                            consequence: "Your ship crashes on the rocks as you try to approach the Sirens. The deadly song overwhelms your crew's defenses, and all are lost to the sea.",
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "13. Between the Monster and the Whirlpool",
+                    heroJourneyStage: "The Final Test",
+                    location: { name: "The Strait of Scylla and Charybdis", description: "A narrow passage between two deadly perils" },
+                    timeOfDay: "Noon",
+                    dangerLevel: "Extreme",
+                    weather: "Cyclone Warning",
+                    story: "You face an impossible choice as you approach the narrow strait between two monsters. On one side lurks Scylla, a six-headed beast living in a cave high on the cliff, each head capable of snatching a man from your ship. On the other side swirls Charybdis, a massive whirlpool that sucks down entire ships three times a day. Circe warned you that trying to fight Scylla would only result in losing more men - better to sacrifice six than lose everyone to Charybdis. As you steer closer to Scylla's cliff, your heart breaks knowing you're leading six of your loyal companions to their deaths, but you cannot warn them without causing panic.",
+                    character: { 
+                        name: "Scylla", 
+                        archetype: "Shadow", 
+                        emoji: "🐙",
+                        dialogue: "Fresh meat approaches my domain! Six heads I have, and six men I shall take! You cannot fight me, clever Odysseus - I am immortal, born of the primordial chaos. Your swords cannot harm me, your arrows cannot pierce my hide. Accept this sacrifice, or lose all your men to my sister Charybdis. Choose wisely, king of Ithaca - six lives, or all lives?" 
+                    },
+                    educationalNote: {
+                        title: "⚖️ Impossible Choices",
+                        content: "This episode represents one of the hardest aspects of leadership - making decisions where any choice results in loss. The phrase 'between Scylla and Charybdis' has come to mean being caught between two equally dangerous options."
+                    },
+                    choices: [
+                        { 
+                            text: "Sail close to Scylla and accept the loss of six men.", 
+                            effect: { wisdom: 30, crew: -6, honor: -10, hope: -15 },
+                            preview: "Wisdom +30, Crew -6, Honor -10, Hope -15",
+                            item: "Leader's Burden",
+                            consequence: "The hardest decisions leave the deepest scars..."
+                        },
+                        { 
+                            text: "Risk everything by sailing near Charybdis.", 
+                            effect: { bravery: 25, crew: -1000, hope: -10, cleverness: 1 },
+                            preview: "Bravery +25, Crew -8, Hope -20, Cleverness +15",
+                            consequence: "The whirlpool catches your ship and drags it down. Your gamble fails, and your crew perishes in the churning waters.",
+                            restart: true
+                        },
+                        { 
+                            text: "Try to fight Scylla with weapons!", 
+                            effect: { bravery: 20, crew: -12, honor: 5, hope: -15 },
+                            preview: "Bravery +20, Crew -10, Honor +15, Hope -25",
+                            consequence: "Your defiance of fate leads to greater tragedy. Scylla takes even more men as punishment for your hubris...",
+                        },
+                        {
+                            text: "Find another way around without going through the straight.",
+                            effect: { bravery: -20, wisdom: -10, cleverness: -5, hope: 10, crew: -6 },
+                            consequence: "There is no other way around, and you eventually accept your fate. Your indecision costs valuable time..."
+                        }
+                    ]
+                },
+                {
+                    title: "14. The Cattle of the Sun",
+                    heroJourneyStage: "The Ultimate Test",
+                    location: { name: "Thrinacia, Island of the Sun God", description: "Sacred pastures where immortal cattle graze" },
+                    timeOfDay: "Evening",
+                    dangerLevel: "Extreme",
+                    weather: "Stormy",
+                    story: "Despite your desperate pleas to sail past, your exhausted and traumatized crew forces you to land on the forbidden island where the Sun God's sacred cattle graze. You make them swear a solemn oath not to harm the immortal beasts, but the gods trap you there with a month of contrary winds and storms. Your supplies run out, and your men grow desperate with hunger. While you pray alone on the mountain, your crew, led by Eurylochus, breaks their oath and slaughters the finest cattle. The meat continues to moo even as it roasts, and the hides crawl along the ground - clear signs of divine anger.",
+                    character: { 
+                        name: "Eurylochus", 
+                        archetype: "Shapeshifter", 
+                        emoji: "🐄",
+                        dialogue: "Odysseus, we're starving! Look at us - we're nothing but skin and bones! What good are oaths to dead men? Better to die quickly by the gods' anger than slowly by starvation. The Sun God's cattle are fat and healthy - surely he won't miss a few. We'll make proper sacrifices and build a temple to Helios when we reach Ithaca. The gods will understand - they don't want us to die like this!" 
+                    },
+                    educationalNote: {
+                        title: "⚖️ Divine Justice",
+                        content: "This episode shows the Greek concept of divine justice. The gods demand absolute respect for what is sacred, and breaking oaths to the gods brings inevitable punishment. It also shows how desperation can lead people to make terrible choices."
+                    },
+                    choices: [
+                        { 
+                            text: "Try to stop your men from killing the cattle.", 
+                            effect: { honor: 20, wisdom: 10, crew: -8, hope: -10 },
+                            preview: "Honor +30, Wisdom +25, Crew -2, Hope -10",
+                            consequence: "Sometimes doing right means standing alone..."
+                        },
+                        { 
+                            text: "Join your men in eating the forbidden meat.", 
+                            effect: { crew: -1000, hope: -30, honor: -25, wisdom: -15 },
+                            preview: "Crew +5, Hope -30, Honor -25, Wisdom -15",
+                            consequence: "You share in their sin and their doom. When Zeus's thunderbolt strikes, you perish with them, your epic ending in failure and sacrilege.",
+                            restart: true
+                        },
+                        {
+                            text: "Pray to Circe to turn some of your crew killing the cattle into pigs to stave off starvation!",
+                            effect: { crew: -12, hope: -50, honor: -50, wisdom: -50, cleverness: 1 },
+                            consequence: "Your lack of leadership shows in the feearful eyes of your crew. It's a shame you did not specify which of your crew are turned to pigs: you and your top officers will make a fine meal!",
+                            restart: true
+                        },
+                        { 
+                            text: "Refuse to eat, but don't stop the others.", 
+                            effect: { honor: 20, wisdom: 5, hope: -10, bravery: -5 },
+                            preview: "Honor +15, Wisdom +20, Crew -3, Hope -20",
+                            item: "Clean Hands",
+                            consequence: "Personal virtue doesn't always prevent tragedy..."
+                        }
+                    ]
+                },
+                {
+                    title: "15. Divine Punishment",
+                    heroJourneyStage: "Death and Rebirth",
+                    location: { name: "The Wine-Dark Sea", description: "Endless waters under Zeus's wrathful sky" },
+                    timeOfDay: "Storm",
+                    dangerLevel: "Extreme",
+                    weather: "Severe Thunderstorm Warning",
+                    story: "As soon as your ship leaves the cursed island, Zeus's punishment strikes with terrible swiftness. The sky turns black as night, and lightning splits the heavens. A thunderbolt, bright as the sun itself, strikes your ship and shatters it like kindling. The mast falls, crushing your helmsman, and the smell of sulfur fills the air. Your men are thrown into the churning sea, where they bob like sea-crows before disappearing beneath the waves forever. Only you survive, clinging to the broken mast and keel lashed together with oxhide rope. You float alone on the vast, merciless sea, the sole survivor of twelve ships and hundreds of loyal companions.",
+                    character: { 
+                        name: "Zeus", 
+                        archetype: "Judge", 
+                        emoji: "⚡",
+                        dialogue: "Mortals who defy the gods must face divine justice! These men have slaughtered the sacred cattle of my son Helios, despite their solemn oaths. Their punishment is death - swift and final. Only Odysseus, who kept his hands clean of this sacrilege, shall live. But his trials are far from over. Let him drift alone and learn the true cost of leadership and the weight of divine will!" 
+                    },
+                    educationalNote: {
+                        title: "⚡ Divine Justice",
+                        content: "This represents the climax of Odysseus's trials - he loses everything and must face the ultimate test of survival alone. In Greek thought, the gods' justice was absolute, and mortals who violated sacred laws faced inevitable punishment."
+                    },
+                    choices: [
+                        { 
+                            text: "Accept Zeus's judgment as just punishment.", 
+                            effect: { wisdom: 20, honor: 10, hope: -15, crew: -1000 },
+                            preview: "Wisdom +35, Honor +25, Hope -15",
+                            item: "Divine Acceptance",
+                            consequence: "Accepting fate is the beginning of wisdom..."
+                        },
+                        { 
+                            text: "Rage against the gods' cruelty!", 
+                            effect: { bravery: 5, hope: -25, honor: -10, crew: -1000 },
+                            preview: "Bravery +20, Hope -25, Honor -10",
+                            item: "Defiant Spirit",
+                            consequence: "Defiance can be noble, but it cannot change fate...",
+                        },
+                        { 
+                            text: "Pray for forgiveness and mercy.", 
+                            effect: { wisdom: 5, hope: 10, crew: -1000 },
+                            preview: "Wisdom +25, Hope +10, Honor +20",
+                            item: "Humble Prayer",
+                            consequence: "Humility before the gods may earn their mercy..."
+                        }
+                    ]
+                },
+                {
+                    title: "16. The Island of Eternal Captivity",
+                    heroJourneyStage: "Abyss",
+                    location: { name: "Ogygia, Calypso's Hidden Island", description: "A paradise that becomes a beautiful prison" },
+                    timeOfDay: "Sunset",
+                    dangerLevel: "Low",
+                    weather: "Clear",
+                    story: "After nine days clinging to your makeshift raft, you wash ashore on Ogygia, the hidden island of the nymph Calypso. This immortal daughter of Atlas is breathtakingly beautiful, with eyes like the sea and hair like spun gold. Her island is a paradise of eternal spring - crystal streams, fruit trees heavy with perfect fruit, and flowers that never fade. She tends your wounds, feeds you ambrosia and nectar, and offers you the greatest gift imaginable: immortality. You could live forever as her husband, never aging, never dying, never knowing pain or loss again. But your heart yearns for mortal Penelope and your son Telemachus. For seven long years, you remain her captive, weeping daily as you stare across the sea toward distant Ithaca.",
+                    character: { 
+                        name: "Calypso", 
+                        archetype: "Temptress", 
+                        emoji: "🏝️",
+                        dialogue: "Beloved Odysseus, why do you weep each day by the shore? I offer you immortality - to live forever young and beautiful by my side! What can that mortal woman give you that I cannot? She grows older each day while I remain eternally young. Your son will die, your kingdom will crumble, but with me you could live forever in perfect happiness. Why choose death and sorrow over eternal bliss?" 
+                    },
+                    educationalNote: {
+                        title: "💔 The Choice of Mortality",
+                        content: "Calypso's offer represents the ultimate temptation - escape from all human suffering through immortality. Odysseus's refusal shows that love, family, and human connection are more valuable than even eternal life. This choice defines what makes us truly human."
+                    },
+                    choices: [
+                        { 
+                            text: "Firmly reject immortality for love of family.", 
+                            effect: { wisdom: 15, hope: 10, bravery: 10 },
+                            preview: "Wisdom +40, Honor +35, Hope +30",
+                            item: "True Love's Choice",
+                            consequence: "The greatest treasures are those we cannot see..."
+                        },
+                        { 
+                            text: "Be tempted, but ultimately choose mortality.", 
+                            effect: { wisdom: -15, hope: 20 },
+                            preview: "Wisdom +30, Honor +25, Hope +20, Cleverness +15",
+                            item: "Mortal Heart",
+                            consequence: "Even heroes struggle with temptation..."
+                        },
+                        { 
+                            text: "Accept immortality and abandon your mortal life.", 
+                            effect: { hope: 100, wisdom: -100, bravery: -100, cleverness: -100, honor: -100 },
+                            preview: "Cleverness +25, Wisdom +20, Hope +15",
+                            item: "Eternal Paradise",
+                            consequence: "You choose immortal bliss over mortal love. Your epic ends here, in paradise, but your name fades from memory as you become just another of Calypso's immortal lovers.",
+                            restart: true
+                        }
+                    ]
+                },
+                {
+                    title: "17. Divine Intervention",
+                    heroJourneyStage: "Rescue",
+                    location: { name: "Mount Olympus", description: "The shining halls of the gods" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "Low",
+                    weather: "Divine",
+                    story: "On Mount Olympus, Athena pleads your case before Zeus and the assembled gods. She argues that you have suffered enough for your pride and that seven years of captivity is punishment enough for any mortal. Zeus, moved by her words and perhaps feeling some pity for your plight, agrees to order Calypso to release you. Hermes, the messenger god, flies to Ogygia with Zeus's command. Reluctantly, the heartbroken nymph provides you with tools and materials to build a raft. As you prepare to leave her paradise forever, she warns you that Poseidon's anger still burns hot, and your journey home will be fraught with new perils.",
+                    character: { 
+                        name: "Athena", 
+                        archetype: "Mentor", 
+                        emoji: "🦉",
+                        dialogue: "Father Zeus, great king of gods, surely Odysseus has suffered enough! Seven years he has been held captive, weeping daily for his home and family. His only crime was pride - a fault common to all heroes. Poseidon's anger has been satisfied by his suffering. Let him go home to his faithful wife and son. The mortal world needs heroes like Odysseus - men who choose love over immortality, duty over pleasure." 
+                    },
+                    educationalNote: {
+                        title: "🏛️ Divine Politics",
+                        content: "This scene shows how the Greeks imagined the gods - as a family with their own conflicts and politics. Athena's intervention represents divine mercy and the idea that even the gods can be moved by loyalty and suffering."
+                    },
+                    choices: [
+                        { 
+                            text: "Thank Athena for her faithful protection.", 
+                            effect: { wisdom: 20, honor: 10, hope: 25 },
+                            preview: "Wisdom +25, Honor +30, Hope +25",
+                            item: "Divine Gratitude",
+                            consequence: "Gratitude to the gods brings their continued favor..."
+                        },
+                        { 
+                            text: "Build the raft with careful attention to detail.", 
+                            effect: { cleverness: 20, hope: 20 },
+                            preview: "Cleverness +30, Wisdom +20, Hope +20",
+                            item: "Master-Built Raft",
+                            consequence: "Careful preparation serves you well..."
+                        },
+                        { 
+                            text: "Leave immediately, despite Calypso's warnings.", 
+                            effect: { bravery: 15, hope: 30, wisdom: -10 },
+                            preview: "Bravery +25, Hope +30, Wisdom -10",
+                            consequence: "Eagerness can sometimes overcome caution..."
+                        }
+                    ]
+                },
+                {
+                    title: "18. The Storm-Tossed Wanderer",
+                    heroJourneyStage: "Final Trial",
+                    location: { name: "The Phaeacian Shore", description: "A friendly kingdom that welcomes strangers" },
+                    timeOfDay: "Night",
+                    dangerLevel: "High",
+                    weather: "Stormy",
+                    story: "Poseidon, returning from Ethiopia, sees you sailing free and flies into a rage. He sends a terrible storm that destroys your raft and nearly drowns you. For two days and nights, you struggle in the mountainous waves, kept alive only by a magical veil given by the sea-nymph Ino. Finally, more dead than alive, you wash ashore in the land of the Phaeacians. Princess Nausicaa, playing ball with her maids by the river, finds you naked and salt-crusted on the beach. Her kindness and courage in helping a stranger leads to your rescue by her father, King Alcinous, who offers you passage home in one of their magical ships.",
+                    character: { 
+                        name: "Princess Nausicaa", 
+                        archetype: "Helper", 
+                        emoji: "👸",
+                        dialogue: "Stranger, you look like you've suffered greatly. Don't be afraid - we Phaeacians are known for our kindness to travelers. My father King Alcinous will help you, but first you must be properly clothed and fed. Take these garments and wash in the river. Then follow the path to our city. Tell my father that Princess Nausicaa found you and asks for his protection. He will not refuse." 
+                    },
+                    educationalNote: {
+                        title: "🏛️ Hospitality and Honor",
+                        content: "The Phaeacians represent the Greek ideal of xenia (hospitality). Their kindness to strangers, especially those in need, was considered one of the highest virtues. This episode shows how kindness can come from unexpected sources."
+                    },
+                    choices: [
+                        { 
+                            text: "Tell your full story to King Alcinous.", 
+                            effect: { honor: 10, hope: 15 },
+                            preview: "Wisdom +25, Honor +30, Hope +35",
+                            item: "Royal Friendship",
+                            consequence: "Honesty earns the greatest rewards..."
+                        },
+                        { 
+                            text: "Keep your identity secret until you're sure of their intentions.", 
+                            effect: { cleverness: 10, wisdom: 15 },
+                            preview: "Cleverness +20, Wisdom +15, Hope +10",
+                            consequence: "Caution is wise, but it can also limit trust..."
+                        },
+                        { 
+                            text: "Ask immediately for passage to Ithaca.", 
+                            effect: { honor: -10, cleverness: 10 },
+                            preview: "Hope +25, Bravery +15, Honor -5",
+                            consequence: "Eagerness can sometimes seem like rudeness..."
+                        }
+                    ]
+                },
+                {
+                    title: "19. The Return of the King",
+                    heroJourneyStage: "Return",
+                    location: { name: "Ithaca", description: "Your beloved homeland after 20 years away" },
+                    timeOfDay: "Dawn",
+                    dangerLevel: "High",
+                    weather: "Clear",
+                    story: "The Phaeacian ship carries you home while you sleep, and you wake on the shores of Ithaca after twenty years away. At first, you don't recognize your own land - Athena has shrouded it in mist to protect you. When she reveals herself, she warns you that your palace is overrun with 108 suitors who are trying to force Penelope to marry one of them. They're eating your food, drinking your wine, and plotting to kill your son Telemachus. Athena disguises you as an old beggar so you can enter your own home unrecognized and assess the situation. Your heart breaks to see how these parasites have invaded your home.",
+                    character: { 
+                        name: "Athena", 
+                        archetype: "Mentor", 
+                        emoji: "🦉",
+                        dialogue: "Welcome home, Odysseus, though your trials are not yet over. Your palace swarms with arrogant suitors who devour your wealth and dishonor your wife. They believe you are dead and seek to steal your throne. But Penelope remains faithful - she has delayed them for three years with clever tricks. Your son Telemachus has grown into a fine young man who searches for news of you. Be patient, be clever, and trust in my guidance." 
+                    },
+                    educationalNote: {
+                        title: "🏛️ The Hero's Return",
+                        content: "The hero's return is often more difficult than the journey itself. Odysseus must reclaim not just his home, but his identity and his rightful place. The disguise allows him to see the truth about people's character when they think no one important is watching."
+                    },
+                    choices: [
+                        { 
+                            text: "Carefully observe the suitors before acting.", 
+                            effect: { wisdom: 20, cleverness: 10 },
+                            preview: "Wisdom +35, Cleverness +30, Honor +20",
+                            item: "Strategic Knowledge",
+                            consequence: "Knowledge is the foundation of victory..."
+                        },
+                        { 
+                            text: "Reveal yourself immediately to Penelope.", 
+                            effect: { hope: 40, honor: 20, bravery: 15 },
+                            preview: "Hope +40, Honor +25, Wisdom -15",
+                            consequence: "Love can overcome caution, but at what cost?"
+                        },
+                        { 
+                            text: "Seek out loyal servants who might help you.", 
+                            effect: { cleverness: 5, wisdom: 5, crew: 12 },
+                            preview: "Cleverness +25, Wisdom +20, Crew +3",
+                            item: "Loyal Allies",
+                            consequence: "True loyalty is tested in dark times..."
+                        }
+                    ]
+                },
+                {
+                    title: "20. The Final Battle",
+                    heroJourneyStage: "Master of Two Worlds",
+                    location: { name: "The Great Hall of Odysseus", description: "Where justice will finally be served" },
+                    timeOfDay: "Noon",
+                    dangerLevel: "Extreme",
+                    weather: "Clear",
+                    story: "The moment of reckoning arrives. Penelope, inspired by Athena, announces a contest: whoever can string Odysseus's great bow and shoot an arrow through twelve axe heads will win her hand in marriage. The suitors try and fail - the bow that you bent easily in your youth now requires the strength that only you possess. When you, still disguised as a beggar, ask to try the bow, the suitors mock you. But when you string it effortlessly and send an arrow true through all twelve axes, you throw off your disguise. With Telemachus at your side and your loyal servants blocking the doors, you rain arrows down upon the suitors who have dishonored your home.",
+                    character: { 
+                        name: "Antinous", 
+                        archetype: "Shadow", 
+                        emoji: "👑",
+                        dialogue: "Impossible! You cannot be Odysseus - he died years ago at sea! You're just some clever beggar with a lucky shot! Men, this is some trick of Penelope's! Kill this pretender before he can do more harm! We are nobles of Ithaca - we will not be threatened by a ragged stranger! Guards! Seize him!" 
+                    },
+                    educationalNote: {
+                        title: "⚖️ Justice and Revenge",
+                        content: "This climactic battle represents the restoration of proper order. In Greek culture, the suitors' behavior - consuming another man's wealth and dishonoring his wife - was a grave violation of social law that demanded punishment."
+                    },
+                    choices: [
+                        { 
+                            text: "Show mercy to suitors who beg for forgiveness.", 
+                            effect: { wisdom: 5, honor: 10, hope: 10 },
+                            preview: "Wisdom +30, Honor +35, Bravery -10",
+                            item: "Merciful Justice",
+                            consequence: "Mercy can be the highest form of strength..."
+                        },
+                        { 
+                            text: "Execute justice without mercy for their crimes!", 
+                            effect: { bravery: 15 },
+                            preview: "Bravery +35, Honor +20, Wisdom +15",
+                            item: "Swift Justice",
+                            consequence: "Sometimes justice must be absolute..."
+                        },
+                        { 
+                            text: "Offer trial by combat to their champions.", 
+                            effect: { honor: 20, cleverness: 20 },
+                            preview: "Honor +40, Bravery +30, Cleverness +20",
+                            item: "Noble Combat",
+                            consequence: "Honor in battle elevates even necessary violence..."
+                        }
+                    ]
+                }
+            ];
+
+            initializeGame() {
+                this.createJourneyTracker();
+                this.displayCurrentChapter();
+            }
+
+            createJourneyTracker() {
+                const tracker = document.getElementById('journeyTracker');
+                tracker.innerHTML = '';
+                
+                this.journeySteps.forEach((step, index) => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'journey-step';
+                    stepElement.textContent = index + 1;
+                    
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'step-tooltip';
+                    tooltip.textContent = step;
+                    stepElement.appendChild(tooltip);
+                    
+                    if (index < this.currentChapter) {
+                        stepElement.classList.add('completed');
+                    } else if (index === this.currentChapter) {
+                        stepElement.classList.add('current');
+                    }
+                    
+                    tracker.appendChild(stepElement);
+                });
+            }
+
+            setWeatherEffect(weather) {
+                const weatherEffect = document.getElementById('weatherEffect');
+                if (!weatherEffect) return;
+                weatherEffect.className = 'weather-effect';
+                
+                if (weather === 'Stormy' || weather === 'Cyclone Warning' ||  weather === 'Severe Thunderstorm Warning') {
+                    weatherEffect.classList.add('rain');
+                }
+            }
+
+            displayCurrentChapter() {
+                if (this.currentChapter >= this.chapters.length) {
+                    this.displayCompletion();
+                    return;
+                }
+                
+                const chapter = this.chapters[this.currentChapter];
+                const progress = ((this.currentChapter + 1) / this.chapters.length) * 100;
+                
+                document.getElementById('progress').style.width = `${progress}%`;
+
+                const archetypeBadge = chapter.character ? 
+                    `<span class="archetype-badge">${chapter.character.archetype}</span>` : '';
+
+                const dangerBadge = chapter.dangerLevel ? 
+                    `<div class="danger-level">⚠️ ${chapter.dangerLevel} Danger</div>` : '';
+
+                const weatherBadge = chapter.weather ? 
+                    `<div class="weather-level">${this.getWeatherEmoji(chapter.weather)} ${chapter.weather}</div>` : '';
+                this.gameScreen.innerHTML = `
+                    <div class="weather-effect" id="weatherEffect"></div>
+                    <div id="GameScreenBlocker"></div>
+                    <div class="levels">
+                    ${dangerBadge}
+                    ${weatherBadge}
+                    </div>
+                    
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">${chapter.title}</h2>
+                        <div class="chapter-counter">Chapter ${this.currentChapter + 1}/20</div>
+                    </div>
+                    
+                    ${chapter.location ? `
+                        <div class="location-banner">
+                            <div class="location-name">📍 ${chapter.location.name}</div>
+                            <div class="location-description">${chapter.location.description}</div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="time-indicator">🕐 ${chapter.timeOfDay}</div>
+                    
+                    <div class="story-text">${chapter.story}</div>
+                    
+                    ${chapter.character ? `
+                        <div class="character-encounter">
+                            <div class="character-avatar">${chapter.character.emoji}</div>
+                            <div class="character-info">
+                                <div class="character-name">${chapter.character.name} ${archetypeBadge}</div>
+                                <div class="character-role">${chapter.character.archetype}</div>
+                                <div class="character-dialogue">"${chapter.character.dialogue}"</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${chapter.educationalNote ? `
+                        <div class="educational-note">
+                            <div class="educational-note-title">
+                                <span>📚</span> ${chapter.educationalNote.title}
+                            </div>
+                            <div>${chapter.educationalNote.content}</div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="choices">
+                        ${chapter.choices.map((choice, index) => `
+                            <button class="choice-btn" onclick="game.makeChoice(${index})">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                this.setWeatherEffect(chapter.weather);
+
+                this.createJourneyTracker();
+                this.isMakingChoice = false;
+            }
+
+            makeChoice(choiceIndex) {
+                if (this.isMakingChoice) return;
+                this.isMakingChoice = true;
+                const chapter = this.chapters[this.currentChapter];
+                const choice = chapter.choices[choiceIndex];
+                const blocker = document.getElementById("GameScreenBlocker");
+
+                 // Apply stat changes with animation
+                if (choice.effect) {
+                    Object.keys(choice.effect).forEach(stat => {
+                        const change = choice.effect[stat];
+                        this.stats[stat] += change;
+                        if (stat === "crew") {
+                            this.stats[stat] = Math.max(0, this.stats[stat]);
+                            this.stats.maxCrew = Math.max(this.stats.maxCrew, this.stats[stat]);
+                        } else {
+                            this.stats[stat] = Math.max(0, Math.min(100, this.stats[stat]));
+                        }
+                        
+                        // Show change animation 
+                        const changeElement = document.getElementById(`${stat}-change`);
+                        if (changeElement && change !== 0) {
+                            changeElement.textContent = change > 0 ? `+${change}` : change;
+                            changeElement.className = `stat-change ${change < 0 ? 'negative' : ''} show`;
+                            setTimeout(() => changeElement.classList.remove('show'), 2500);
+                        }
+                    });
+                }
+                
+                this.updateStatsDisplay();
+
+                // Check for storyline-breaking choices that require restart
+                if (choice.restart) {
+                    const restartDiv = document.createElement('div');
+                    restartDiv.style.cssText = `
+                        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                        background: rgba(180, 32, 32, 1); color: white; padding: 30px;
+                        border-radius: 15px; border: 3px solid #dc2626; z-index: 1000;
+                        font-size: 1.1rem; text-align: center; max-width: 500px;
+                        box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+                    `;
+                    restartDiv.innerHTML = `
+                        <div style="font-size: 3rem; margin-bottom: 15px;">💀</div>
+                        <div style="font-weight: bold; margin-bottom: 15px;">Epic Journey Ended!</div>
+                        <div style="margin-bottom: 20px;">${choice.consequence}</div>
+                        <button onclick="this.parentElement.remove(); game.restart();" 
+                                style="background: #d97706; color: white; border: none; padding: 12px 24px; 
+                                       border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: bold;">
+                            🔄 Restart Your Journey
+                        </button>
+                        <button class="restart-btn" onclick="game.shareResults(false)"  style="background: #d97706; color: white; border: none; padding: 12px 24px; 
+                                       border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: bold;">
+                            📜 Share Your Epic Tale
+                        </button>
+                        <div id="ShareText"></div>
+                    `;
+                    document.body.appendChild(restartDiv);
+                    blocker.classList.add("active");
+                    return;
+                }
+                
+            
+                // Add item to inventory
+                if (choice.item) {
+                    this.inventory.push(choice.item);
+                }
+
+                // Track archetype encounters
+                if (chapter.character) {
+                    this.archetypesMet.add(chapter.character.archetype);
+                }
+                
+                // Show consequence message first
+                const consequenceDiv = document.createElement('div');
+                consequenceDiv.style.cssText = `
+                    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.9); color: #fbbf24; padding: 20px;
+                    border-radius: 10px; border: 2px solid #d97706; z-index: 1000;
+                    font-style: italic; text-align: center; max-width: 400px;
+                `;
+                consequenceDiv.textContent = choice.consequence || "Your choice shapes your destiny...";
+                document.body.appendChild(consequenceDiv);
+                blocker.classList.add("active");
+                 // Update inventory display
+                if (this.inventory.length > 0) {
+                    document.getElementById('inventory').style.display = 'block';
+                    document.getElementById('inventoryItems').innerHTML = 
+                        this.inventory.map(item => `<div class="inventory-item">${item}</div>`).join('');
+                }
+                
+                // Advance chapter and display after showing consequence
+                setTimeout(() => {
+                    if (document.body.contains(consequenceDiv)) {
+                        document.body.removeChild(consequenceDiv);
+                    }
+                    // Advance to next chapter
+                    this.currentChapter++;
+                    // Display the new chapter content
+                    this.displayCurrentChapter();
+                    this.isMakingChoice = false;
+                    blocker.classList.remove("active");
+                }, 3000);
+            }
+
+            updateStatsDisplay() {
+                Object.keys(this.stats).forEach(stat => {
+                    const element = document.getElementById(stat);
+                    const barElement = document.getElementById(`${stat}-bar`);
+                    if (element) {
+                        element.textContent = stat === "crew" ? `${this.stats[stat]} (${this.stats.maxCrew})`: this.stats[stat];
+                    }
+                    if (barElement) {
+                        barElement.style.width = `${this.stats[stat]}%`;
+                    }
+                });
+            }
+
+            displayCompletion() {
+                this.currentChapter += 1;
+                this.createJourneyTracker();
+                let heroType = this.getHeroType();
+                let heroDescription = "You have completed an epic journey and returned home transformed!";
+                
+                if (this.stats.wisdom >= 100) {
+                    heroDescription += "\nYour wisdom rivals that of the gods themselves!";
+                }
+                if (this.stats.cleverness >= 100) {
+                    heroDescription += "\nYour cunning has become legendary throughout the ancient world!";
+                }
+                 if (this.stats.hope >= 100) {
+                    heroDescription += "\nYour hope never wavered, even in the darkest hours!";
+                }
+                 if (this.stats.honor >= 100) {
+                    heroDescription += "\nYour honor shines like a beacon for all to follow!";
+                }
+                if (this.stats.bravery >= 100) {
+                    heroDescription += "\nYour courage in the face of monsters and gods is unmatched!";
+                }
+                if (this.stats.maxCrew >= 300) {
+                    heroDescription += "\nYour leadership inspired loyalty even in the darkest times!";
+                }
+
+                document.getElementById("stickyInfo").classList.remove("sticky-info");
+
+                this.gameScreen.innerHTML = `
+                    <div class="completion-screen">
+                        <h2 class="completion-title">🏆 Epic Journey Complete!</h2>
+                        
+                        <div class="hero-result">
+                            <div style="font-size: 3rem; margin-bottom: 15px;">🏛️</div>
+                            <div><strong>${heroType}</strong></div>
+                            <div style="font-size: 1rem; margin-top: 10px; font-style: italic; white-space: pre-wrap;">${heroDescription}</div>
+                        </div>
+                        
+                        <div class="final-stats">
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.wisdom}</div>
+                                <div class="final-stat-label">Wisdom</div>
+                            </div>
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.bravery}</div>
+                                <div class="final-stat-label">Bravery</div>
+                            </div>
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.cleverness}</div>
+                                <div class="final-stat-label">Cleverness</div>
+                            </div>
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.hope}</div>
+                                <div class="final-stat-label">Hope</div>
+                            </div>
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.honor}</div>
+                                <div class="final-stat-label">Honor</div>
+                            </div>
+                            <div class="final-stat">
+                                <div class="final-stat-value">${this.stats.maxCrew}</div>
+                                <div class="final-stat-label">Crew</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 25px 0; background: rgba(0,0,0,0.4); padding: 20px; border-radius: 12px; border: 2px solid #d97706;">
+                            <div><strong>🎒 Epic Items Collected:</strong> ${this.inventory.length}</div>
+                            <div><strong>👥 Character Archetypes Met:</strong> ${this.archetypesMet.size}/10</div>
+                            <div><strong>📖 Chapters Completed:</strong> 20/20</div>
+                            <div><strong>🏛️ Hero's Journey Stages:</strong> All 20 Completed!</div>
+                        </div>
+                        
+                        <div style="margin: 25px 0; font-style: italic; color: #fbbf24; background: linear-gradient(135deg, rgba(217, 119, 6, 0.2), rgba(251, 191, 36, 0.1)); padding: 20px; border-radius: 12px; border: 2px solid #d97706;">
+                            "Like Odysseus, you have learned that the greatest adventures are not about reaching a destination, but about who you become along the way. The trials you faced, the choices you made, and the wisdom you gained have transformed you from a mere traveler into a true hero. Your epic is complete, but your legend will live forever!"
+                        </div>
+                        
+                        <button class="restart-btn" onclick="game.restart()">
+                            🌊 Begin a New Epic Journey
+                        </button>
+                        <button class="restart-btn" onclick="game.shareResults(true)" style="background: linear-gradient(135deg, #475569, #334155); color: white;">
+                            📜 Share Your Epic Tale
+                        </button>
+                    </div>
+                    <div id="ShareText"><div>
+                `;
+            }
+
+            shareResults(isComplete) {
+                const heroType = this.getHeroType();
+                const shareText = `I just ${isComplete ? "completed" : "perished in"} The Odyssey: Epic Adventure! I ${isComplete ? "became" : "was"} ${heroType} with ${this.stats.wisdom} Wisdom, ${this.stats.cleverness} Cleverness, ${this.stats.honor} Honor, ${this.stats.bravery} Bravery, and ${this.stats.hope} Hope, with a crew of ${this.stats.maxCrew}. I collected ${this.inventory.length} epic items and met ${this.archetypesMet.size} character archetypes on my journey through Gillian Cross's adaptation of Homer's masterpiece!`;
+                    navigator.clipboard.writeText(shareText).then(() => {
+                        document.getElementById("ShareText").classList.add("active");
+                        document.getElementById("ShareText").innerHTML = `<b>Epic results copied! Share your tale with the world!</b>\n\n<i>${shareText}</i>`;
+                    });
+            }
+
+            getHeroType() {
+                const adjs = [];
+                if (this.stats.wisdom >= 100) adjs.push("Wise")
+                if (this.stats.cleverness >= 100) adjs.push("Capable")
+                if (this.stats.hope >= 100) adjs.push("Unbreakable");
+                if (this.stats.honor >= 100) adjs.push("Noble")
+                if (this.stats.bravery >= 100) adjs.push("Fearless")
+                if (this.stats.maxCrew >= 300) adjs.push("Inspiring")
+                if (adjs.length === 6) {
+                    return "The Perfect Hero"
+                }
+                return `The ${adjs.length > 0 ? adjs.join(" ") : "Surviving"} Hero`;
+            }
+
+            restart() {
+                this.currentChapter = 0;
+                this.stats = { ...this.originalStats };
+                this.inventory = [];
+                this.archetypesMet = new Set();
+                document.getElementById("stickyInfo").classList.add("sticky-info");
+                document.getElementById('inventoryItems').innerHTML = "Continue your Journey..."
+                const blocker = document.getElementById("GameScreenBlocker");
+                if (blocker) {
+                blocker.classList.remove("active");
+                }
+                this.updateStatsDisplay();
+                this.displayCurrentChapter();
+            
+            }
+        }
+
+        const game = new EpicOdysseyAdventure();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9896f8f087451122',t:'MTc1OTYwNDk1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
